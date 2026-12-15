@@ -20,6 +20,7 @@ package org.osgi.test.cases.component.annotations.junit;
 
 import static org.osgi.test.cases.component.annotations.junit.DescriptionXPathAssert.assertThat;
 
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -276,6 +277,48 @@ public class DS14AnnotationsTestCase extends AnnotationsTestCase {
 				.doesNotContain("reference[@name='FormatterLogger']/@target")
 
 		;
+	}
+
+	/**
+	 * Logger/FormatterLogger field injection alone requires a DS 1.4 or later
+	 * descriptor.
+	 */
+	@Test
+	public void testLoggerFieldComponent() throws Exception {
+		String name = testMethodName;
+		Description description = descriptions.get(name);
+		Assertions.assertThat(description.getNamespaceContext().getURI())
+				.as("namespace for component %s", name)
+				.isIn(xmlns_scr140, xmlns_scr150);
+		assertThat(description).as("component %s", name)
+				.hasCount("reference", 2)
+
+				.hasValue("reference[@name='loggerF']/@interface",
+						"org.osgi.service.log.LoggerFactory")
+				.hasValue("reference[@name='loggerF']/@field", "loggerF")
+				.doesNotContain("reference[@name='loggerF']/@bind")
+				.doesNotContain("reference[@name='loggerF']/@unbind")
+				.doesNotContain("reference[@name='loggerF']/@parameter")
+				.hasOptionalValue("reference[@name='loggerF']/@cardinality",
+						"1..1")
+				.hasOptionalValue("reference[@name='loggerF']/@policy",
+						"static")
+				.doesNotContain("reference[@name='loggerF']/@target")
+
+				.hasValue("reference[@name='formatterLoggerF']/@interface",
+						"org.osgi.service.log.LoggerFactory")
+				.hasValue("reference[@name='formatterLoggerF']/@field",
+						"formatterLoggerF")
+				.doesNotContain("reference[@name='formatterLoggerF']/@bind")
+				.doesNotContain("reference[@name='formatterLoggerF']/@unbind")
+				.doesNotContain(
+						"reference[@name='formatterLoggerF']/@parameter")
+				.hasOptionalValue(
+						"reference[@name='formatterLoggerF']/@cardinality",
+						"1..1")
+				.hasOptionalValue("reference[@name='formatterLoggerF']/@policy",
+						"static")
+				.doesNotContain("reference[@name='formatterLoggerF']/@target");
 	}
 
 	@Test
